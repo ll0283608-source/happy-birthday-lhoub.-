@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Joyeux Anniversaire Hadjer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background-color: #0b001a;
+            color: #fff;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #matrixCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            opacity: 0.4;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 450px;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+        }
+
+        .screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            width: 100%;
+            height: 100%;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        .heart-svg {
+            width: 70px;
+            height: 70px;
+            fill: #ff2a75;
+            filter: drop-shadow(0 0 10px #ff2a75) drop-shadow(0 0 25px #ff0055);
+            margin-bottom: 15px;
+            animation: pulseNeon 1.5s infinite alternate;
+        }
+
+        .staggered-glow {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 40px;
+        }
+
+        .word {
+            font-size: 3.2rem;
+            font-weight: 900;
+            color: #fff;
+            text-shadow: 0 0 10px #ff2a75, 0 0 20px #ff2a75, 0 0 30px #ff2a75;
+            opacity: 0;
+            transform: translateY(10px);
+            animation: revealWord 0.8s forwards;
+            letter-spacing: 3px;
+        }
+
+        .word:nth-child(1) { animation-delay: 0.5s; }
+        .word:nth-child(2) { animation-delay: 1.2s; }
+        .word:nth-child(3) { animation-delay: 1.9s; }
+        .word:nth-child(4) { animation-delay: 2.6s; }
+
+        .btn-open-neon {
+            background: linear-gradient(135deg, #ff0055, #ff6699);
+            border: 2px solid #ffb3c6;
+            padding: 12px 50px;
+            color: white;
+            font-size: 1.4rem;
+            border-radius: 15px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 0 15px rgba(255, 0, 85, 0.7);
+            opacity: 0;
+            animation: fadeIn 1s forwards;
+            animation-delay: 3.5s;
+            transition: transform 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* الظرف والرسالة */
+        .envelope-container {
+            position: relative;
+            width: 320px;
+            height: 220px;
+            margin-top: 50px;
+            cursor: pointer;
+        }
+
+        .envelope-box {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(145deg, #ff4d88, #e6005c);
+            border-radius: 18px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            transition: all 0.6s ease;
+            border: 2px solid #ff80ab;
+        }
+
+        .envelope-box .flap-text {
+            font-family: 'Great Vibes', cursive;
+            font-size: 3.2rem;
+            color: #ffffff;
+            text-shadow: 0 2px 6px rgba(0,0,0,0.3);
+            margin-bottom: 5px;
+        }
+
+        .letter-paper {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.85);
+            width: 310px;
+            min-height: 380px;
+            background: #fff8f9;
+            border-radius: 16px;
+            padding: 25px 20px;
+            color: #333;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            z-index: 1;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            border: 1.5px solid #ffccd5;
+        }
+
+        .envelope-container.open .envelope-box {
+            opacity: 0;
+            visibility: hidden;
+            transform: scale(0.8) translateY(30px);
+        }
+
+        .envelope-container.open .letter-paper {
+            opacity: 1;
+            visibility: visible;
+            transform: translate(-50%, -50%) scale(1);
+            z-index: 100;
+        }
+
+        .paper-title { font-family: 'Great Vibes', cursive; font-size: 2.6rem; color: #b30047; }
+        .paper-body { font-size: 0.95rem; line-height: 1.6; text-align: center; color: #444; }
+        
+        .btn-card-next {
+            background: linear-gradient(135deg, #ff0055, #ff6699);
+            color: white;
+            border: none;
+            padding: 10px 32px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        /* --- شبكة الصور وتأثير الظهور البطيء --- */
+        .big-heart-container { width: 350px; height: 350px; margin: 0 auto; }
+        .big-heart-grid { display: grid; grid-template-columns: repeat(9, 1fr); gap: 4px; }
+        .big-heart-grid .photo {
+            width: 100%; aspect-ratio: 1/1; object-fit: cover; border-radius: 4px;
+            border: 1px solid #ff758c; box-shadow: 0 0 8px #ff2a75;
+            opacity: 0; 
+            transform: scale(0.2); 
+            /* جعل وقت الانتقال أبطأ (1.2 ثانية) */
+            transition: transform 1.2s cubic-bezier(0.25, 1, 0.5, 1), opacity 1.2s ease;
+        }
+        .big-heart-grid.animate .photo { 
+            opacity: 1; 
+            transform: scale(1); 
+        }
+
+        @keyframes revealWord { to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { to { opacity: 1; } }
+        @keyframes pulseNeon {
+            from { transform: scale(1); filter: drop-shadow(0 0 10px #ff2a75); }
+            to { transform: scale(1.08); filter: drop-shadow(0 0 20px #ff0055); }
+        }
+
+        .music-player {
+            position: fixed; bottom: 0; width: 100%; background: rgba(11, 0, 26, 0.95);
+            padding: 12px; text-align: center; z-index: 200; border-top: 1px solid #ff0055;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="matrixCanvas"></canvas>
+
+    <div class="container">
+
+        <div class="screen active" id="screen-1">
+            <svg class="heart-svg" viewBox="0 0 32 32">
+                <path d="M16 28.5s-12-7.16-12-14.5c0-4.14 3.36-7.5 7.5-7.5 2.72 0 5.1 1.45 6.5 3.65 1.4-2.2 3.78-3.65 6.5-3.65 4.14 0 7.5 3.36 7.5 7.5 0 7.34-12 14.5-12 14.5z"/>
+            </svg>
+            <h1 class="staggered-glow">
+                <span class="word">HAPPY</span>
+                <span class="word">BIRTHDAY</span>
+                <span class="word">TO</span>
+                <span class="word">YOU</span>
+            </h1>
+            <button class="btn-open-neon" onclick="nextScreen(2)">
+                OPEN 
+                <svg width="18" height="18" fill="white" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.5 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+            </button>
+        </div>
+
+        <div class="screen" id="screen-2">
+            <div class="envelope-container" onclick="openEnvelope()">
+                <div class="envelope-box">
+                    <h2 class="flap-text">For Hadjer</h2>
+                    <svg width="30" height="30" fill="white" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.5 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                </div>
+                <div class="letter-paper" onclick="event.stopPropagation();">
+                    <h2 class="paper-title" id="paperTitle">Joyeux Anniversaire</h2>
+                    <div class="paper-body" id="paperBody">
+                        <p>Aujourd'hui est un jour très spécial...</p>
+                        <p style="margin-top:12px;">Je te souhaite une vie remplie de bonheur, de santé, de réussite et d'amour.</p>
+                    </div>
+                    <button class="btn-card-next" id="paperBtn" onclick="advanceLetter()">Suivant ➔</button>
+                </div>
+            </div>
+            <p style="margin-top:30px; color:#ff80ab;" id="tapHint">TOUCHER POUR OUVRIR ♡</p>
+        </div>
+
+        <div class="screen" id="screen-6">
+            <h2 style="font-family:'Great Vibes'; font-size:2.5rem; color:#ffb6c1; margin-bottom:15px;">Pour Toi Hadjer ❤️</h2>
+            <div class="big-heart-container">
+                <div class="big-heart-grid" id="heartGrid"></div>
+            </div>
+            <p style="font-family:'Great Vibes'; font-size:1.6rem; color:#ffb6c1; margin-top:15px;">Merci d'être la plus belle chose dans ma vie ❤️</p>
+        </div>
+
+    </div>
+
+    <div class="music-player">
+        <button id="playBtn" style="color:#ff69b4; background:none; border:none; font-weight:bold;">🎵 Play Music ❤️</button>
+        <audio id="bgMusic" src="music.mp3" loop></audio>
+    </div>
+
+    <script>
+        const userPhotos = [
+            "images/photo1 (1).jpg", "images/photo2.jpg", "images/photo3.jpg",
+            "images/photo4.jpg", "images/photo5.jpg", "images/photo6.jpg",
+            "images/photo7.jpg", "images/photo8.jpg", "images/photo9.jpg",
+            "images/photo10.jpg", "images/photo11.jpg", "images/photo12.jpg",
+            "images/photo13.jpg", "images/photo14.jpg", "images/photo15.jpg"
+        ];
+
+        const heartMap = [
+            0,1,1,0,0,0,1,1,0,
+            1,1,1,1,0,1,1,1,1,
+            1,1,1,1,1,1,1,1,1,
+            1,1,1,1,1,1,1,1,1,
+            0,1,1,1,1,1,1,1,0,
+            0,0,1,1,1,1,1,0,0,
+            0,0,0,1,1,1,0,0,0,
+            0,0,0,0,1,0,0,0,0
+        ];
+
+        let letterStep = 1;
+
+        function openEnvelope() {
+            document.querySelector('.envelope-container').classList.add('open');
+            document.getElementById('tapHint').style.opacity = '0';
+        }
+
+        function advanceLetter() {
+            const title = document.getElementById('paperTitle');
+            const body = document.getElementById('paperBody');
+            const btn = document.getElementById('paperBtn');
+            body.style.opacity = '0';
+            setTimeout(() => {
+                if (letterStep === 1) {
+                    title.innerHTML = "Pour Toi ❤️";
+                    body.innerHTML = "<p>Que tous tes rêves deviennent réalité et que ton sourire ne disparaisse jamais.</p><br><p>J'espère que cette nouvelle année t'apportera tout ce que ton cœur desire.</p>";
+                    btn.innerHTML = "Suivant ➔";
+                    letterStep = 2;
+                } else if (letterStep === 2) {
+                    title.innerHTML = "Avec Tout Mon Cœur ❤️";
+                    body.innerHTML = "<p>🎂 Joyeux anniversaire Hadjer ❤️</p><br><p>Merci d'être une personne magnifique dans ma vie.</p>";
+                    btn.innerHTML = "Continuer ➔";
+                    letterStep = 3;
+                } else {
+                    nextScreen(6);
+                }
+                body.style.opacity = '1';
+            }, 400);
+        }
+
+        function buildDenseHeart() {
+            const grid = document.getElementById('heartGrid');
+            grid.innerHTML = '';
+            let photoIndex = 0;
+            heartMap.forEach((isHeartPoint) => {
+                const img = document.createElement('img');
+                if (isHeartPoint === 1) {
+                    img.src = userPhotos[photoIndex % userPhotos.length];
+                    img.className = 'photo';
+                    photoIndex++;
+                } else {
+                    img.style.visibility = 'hidden';
+                }
+                grid.appendChild(img);
+            });
+        }
+
+        /* دالة الأنيميشن المعدلة لجعل ظهور الصور أبطأ بشكل سلس جداً */
+        function animateHeartSlowly() {
+            const grid = document.getElementById('heartGrid');
+            const visiblePhotos = grid.querySelectorAll('.photo');
+            
+            grid.classList.remove('animate');
+            visiblePhotos.forEach(p => p.style.transitionDelay = '0s');
+
+            setTimeout(() => {
+                grid.classList.add('animate');
+                visiblePhotos.forEach((photo, idx) => {
+                    // زيادة الفاصل الزمني بين كل صورة والأخرى إلى 0.25 ثانية لظهور هادئ
+                    photo.style.transitionDelay = (idx * 0.25) + 's';
+                });
+            }, 300);
+        }
+
+        function nextScreen(screenNumber) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById('screen-' + screenNumber).classList.add('active');
+            if (screenNumber === 6) {
+                buildDenseHeart();
+                animateHeartSlowly();
+            }
+            if(screenNumber === 2 && !isPlaying) {
+                document.getElementById('bgMusic').play();
+                document.getElementById('playBtn').innerText = "🔊 Playing Music ❤️";
+                isPlaying = true;
+            }
+        }
+
+        let isPlaying = false;
+        document.getElementById('playBtn').addEventListener('click', function() {
+            const music = document.getElementById('bgMusic');
+            if (isPlaying) { music.pause(); this.innerText = "🎵 Play Music ❤️"; }
+            else { music.play(); this.innerText = "🔊 Playing Music ❤️"; }
+            isPlaying = !isPlaying;
+        });
+
+        const canvas = document.getElementById('matrixCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+        const drops = [];
+        for (let i = 0; i < canvas.width/14; i++) drops[i] = Math.random() * -100;
+        function draw() {
+            ctx.fillStyle = 'rgba(11, 0, 26, 0.1)'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#ff2a75'; ctx.font = '14px monospace';
+            for (let i = 0; i < drops.length; i++) {
+                ctx.fillText('♥', i * 14, drops[i] * 14);
+                if (drops[i] * 14 > canvas.height && Math.random() > 0.975) drops[i] = 0;
+                drops[i]++;
+            }
+        }
+        setInterval(draw, 33);
+    </script>
+</body>
+</html>
